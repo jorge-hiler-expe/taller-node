@@ -1,0 +1,21 @@
+{
+  "$schema": "http://json-schema.org/schema#",
+  "title": "favorite",
+  "type": "object",
+  "properties": {
+    "userId": { "type": "string" },
+    "skuId": { "type": "string", "pattern": "^[0-9]+$" },
+    "note": { "type": "string", "maxLength": 200 },
+    "createdAt": { "type": "string", "format": "date-time" }
+  },
+  "required": ["userId", "skuId", "createdAt"],
+  "v-default-fields": ["id", "skuId", "note", "createdAt"],
+  "v-indexed": ["userId", "skuId", "createdAt"],
+  "v-security": {
+    "allowGetAll": false,
+    "publicRead": [],
+    "publicWrite": [],
+    "publicFilter": []
+  },
+  "v-cache": false
+}

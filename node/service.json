@@ -1,0 +1,21 @@
+{
+  "memory": 256,
+  "ttl": 10,
+  "timeout": 10,
+  "minReplicas": 2,
+  "maxReplicas": 4,
+  "routes": {
+    "session": {
+      "path": "/_v/workshop/session",
+      "public": true
+    },
+    "favorites": {
+      "path": "/_v/workshop/favorites",
+      "public": true
+    },
+    "contact": {
+      "path": "/_v/workshop/contact",
+      "public": true
+    }
+  }
+}

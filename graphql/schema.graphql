@@ -1,0 +1,22 @@
+# graphql builder 2.x: every query and mutation must declare @auth.
+# PUBLIC = no License Manager resource is required. These operations belong
+# to the shopper (not to an admin user), so the resolver does the
+# authorization: it takes the user from the session and answers 401 without login.
+
+type Query {
+  "Favorites of the logged-in shopper. The user comes from the session, never from an argument."
+  myFavorites: [Favorite!]!
+    @auth(scope: PUBLIC)
+    @cacheControl(scope: PRIVATE, maxAge: ZERO)
+}
+
+type Mutation {
+  addFavorite(skuId: String!, note: String): Favorite! @auth(scope: PUBLIC)
+}
+
+type Favorite {
+  id: ID!
+  skuId: String!
+  note: String
+  createdAt: String!
+}

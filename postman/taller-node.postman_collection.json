@@ -1,0 +1,258 @@
+{
+  "info": {
+    "name": "VTEX IO workshop · Session, Node and Master Data",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Training collection. Variables are empty: everyone pastes their own cookies from DevTools (Application → Cookies). Never commit tokens to the repository."
+  },
+  "variable": [
+    {
+      "key": "account",
+      "value": "experimentality"
+    },
+    {
+      "key": "workspace",
+      "value": "tallersirena"
+    },
+    {
+      "key": "base",
+      "value": "https://{{workspace}}--{{account}}.myvtex.com"
+    },
+    {
+      "key": "vtex_session",
+      "value": ""
+    },
+    {
+      "key": "vtex_segment",
+      "value": ""
+    },
+    {
+      "key": "storeAuth",
+      "value": ""
+    },
+    {
+      "key": "adminAuth",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "1 · Session and cookies",
+      "item": [
+        {
+          "name": "Create anonymous session",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base}}/api/sessions",
+            "description": "Returns sessionToken and segmentToken, the same values stored in the vtex_session and vtex_segment cookies.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"public\": {\n    \"country\": {\n      \"value\": \"DOM\"\n    }\n  }\n}"
+            }
+          }
+        },
+        {
+          "name": "Read session (explicit keys)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "vtex_session={{vtex_session}}; vtex_segment={{vtex_segment}}; VtexIdclientAutCookie_{{account}}={{storeAuth}}"
+              }
+            ],
+            "url": "{{base}}/api/sessions?items=public.country,public.postalCode,checkout.regionId,authentication.storeUserId,store.channel",
+            "description": "items=* returns nothing useful: ask for the keys."
+          }
+        },
+        {
+          "name": "Write to public",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Cookie",
+                "value": "vtex_session={{vtex_session}}; vtex_segment={{vtex_segment}}"
+              }
+            ],
+            "url": "{{base}}/api/sessions",
+            "description": "Only the public namespace can be written from outside; the platform and the transforms fill the rest.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"public\": {\n    \"postalCode\": {\n      \"value\": \"10101\"\n    }\n  }\n}"
+            }
+          }
+        },
+        {
+          "name": "Read segment",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "vtex_session={{vtex_session}}; vtex_segment={{vtex_segment}}"
+              }
+            ],
+            "url": "{{base}}/api/segments",
+            "description": "What decides price, channel and region. It is the cache key."
+          }
+        }
+      ]
+    },
+    {
+      "name": "2 · taller-node app (REST)",
+      "item": [
+        {
+          "name": "Show my session",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "vtex_session={{vtex_session}}; vtex_segment={{vtex_segment}}; VtexIdclientAutCookie_{{account}}={{storeAuth}}"
+              }
+            ],
+            "url": "{{base}}/_v/workshop/session",
+            "description": ""
+          }
+        },
+        {
+          "name": "My favorites (MD v2)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "vtex_session={{vtex_session}}; vtex_segment={{vtex_segment}}; VtexIdclientAutCookie_{{account}}={{storeAuth}}"
+              }
+            ],
+            "url": "{{base}}/_v/workshop/favorites",
+            "description": ""
+          }
+        },
+        {
+          "name": "Add favorite (MD v2)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Cookie",
+                "value": "vtex_session={{vtex_session}}; vtex_segment={{vtex_segment}}; VtexIdclientAutCookie_{{account}}={{storeAuth}}"
+              }
+            ],
+            "url": "{{base}}/_v/workshop/favorites",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"skuId\": \"1\",\n  \"note\": \"for Saturday\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Send contact (MD v1)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Cookie",
+                "value": "vtex_session={{vtex_session}}; vtex_segment={{vtex_segment}}; VtexIdclientAutCookie_{{account}}={{storeAuth}}"
+              }
+            ],
+            "url": "{{base}}/_v/workshop/contact",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"subject\": \"Test\",\n  \"message\": \"Hello from Postman\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Favorites without login → 401",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "vtex_session={{vtex_session}}; vtex_segment={{vtex_segment}}"
+              }
+            ],
+            "url": "{{base}}/_v/workshop/favorites",
+            "description": "Without the authentication cookie, the app answers 401."
+          }
+        }
+      ]
+    },
+    {
+      "name": "3 · Master Data directly (admin)",
+      "item": [
+        {
+          "name": "MD v1 · search TC",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "VtexIdclientAutCookie",
+                "value": "{{adminAuth}}"
+              },
+              {
+                "key": "REST-Range",
+                "value": "resources=0-9"
+              }
+            ],
+            "url": "{{base}}/api/dataentities/TC/search?_fields=id,subject,createdIn&_sort=createdIn DESC",
+            "description": "Entity created in the admin. Uses the admin cookie (VtexIdclientAutCookie, no suffix)."
+          }
+        },
+        {
+          "name": "MD v2 · entity schemas",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "VtexIdclientAutCookie",
+                "value": "{{adminAuth}}"
+              }
+            ],
+            "url": "{{base}}/api/dataentities/experimentality_taller_node_favorite/schemas",
+            "description": "The builder creates one schema per version and workspace. Limit: 60 per entity."
+          }
+        },
+        {
+          "name": "MD v2 · search favorites",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "VtexIdclientAutCookie",
+                "value": "{{adminAuth}}"
+              },
+              {
+                "key": "REST-Range",
+                "value": "resources=0-9"
+              }
+            ],
+            "url": "{{base}}/api/dataentities/experimentality_taller_node_favorite/search?_fields=id,skuId,userId,createdAt&_where=skuId=1",
+            "description": ""
+          }
+        }
+      ]
+    }
+  ]
+}
